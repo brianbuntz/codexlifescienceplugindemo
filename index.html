@@ -1,0 +1,1098 @@
+<style>
+  .af-atlas,
+  .af-atlas * {
+    box-sizing: border-box;
+    letter-spacing: 0;
+  }
+
+  .af-atlas {
+    --af-bg: #101415;
+    --af-bg-2: #17201d;
+    --af-panel: #f7f8f3;
+    --af-panel-2: #ffffff;
+    --af-ink: #f8faf7;
+    --af-text: #151917;
+    --af-muted: #667069;
+    --af-line: rgba(21, 25, 23, 0.18);
+    --af-line-dark: rgba(255, 255, 255, 0.15);
+    --af-blue: #3157d5;
+    --af-cyan: #16a2a5;
+    --af-yellow: #e6ac21;
+    --af-orange: #d9582b;
+    --af-green: #26745c;
+    width: 100%;
+    max-width: 1180px;
+    margin: 32px auto;
+    color: var(--af-ink);
+    background: linear-gradient(135deg, var(--af-bg), var(--af-bg-2));
+    border: 1px solid var(--af-line-dark);
+    border-radius: 8px;
+    overflow: hidden;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.28);
+  }
+
+  .af-atlas button,
+  .af-atlas input {
+    font: inherit;
+  }
+
+  .af-atlas button {
+    border: 0;
+    cursor: pointer;
+  }
+
+  .af-atlas button:focus-visible,
+  .af-atlas input:focus-visible,
+  .af-atlas a:focus-visible {
+    outline: 3px solid rgba(22, 162, 165, 0.55);
+    outline-offset: 2px;
+  }
+
+  .af-atlas__top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 440px);
+    gap: 20px;
+    align-items: end;
+    padding: 24px;
+  }
+
+  .af-atlas__kicker {
+    margin: 0 0 6px;
+    color: #9ad8ce;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .af-atlas__title {
+    margin: 0;
+    max-width: 760px;
+    color: var(--af-ink);
+    font-size: 32px;
+    line-height: 1.05;
+    font-weight: 800;
+  }
+
+  .af-atlas__subtitle {
+    margin: 10px 0 0;
+    max-width: 760px;
+    color: rgba(248, 250, 247, 0.72);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  .af-atlas__form {
+    display: grid;
+    gap: 8px;
+  }
+
+  .af-atlas__label {
+    color: rgba(248, 250, 247, 0.82);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .af-atlas__input-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 112px;
+    min-height: 46px;
+    border: 1px solid var(--af-line-dark);
+    border-radius: 8px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .af-atlas__input-row input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    padding: 0 14px;
+    color: var(--af-ink);
+    background: transparent;
+    font-size: 16px;
+    text-transform: uppercase;
+  }
+
+  .af-atlas__input-row input::placeholder {
+    color: rgba(248, 250, 247, 0.48);
+  }
+
+  .af-atlas__load {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 112px;
+    color: #07110f;
+    background: #9ad8ce;
+    font-weight: 800;
+  }
+
+  .af-atlas__load:disabled {
+    cursor: wait;
+    opacity: 0.68;
+  }
+
+  .af-atlas__icon {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    fill: currentColor;
+  }
+
+  .af-atlas__presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 24px 22px;
+  }
+
+  .af-atlas__preset {
+    min-height: 34px;
+    padding: 0 12px;
+    color: rgba(248, 250, 247, 0.78);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--af-line-dark);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .af-atlas__preset[aria-pressed="true"] {
+    color: #07110f;
+    background: #f4c152;
+    border-color: transparent;
+  }
+
+  .af-atlas__stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(320px, 0.78fr);
+    gap: 0;
+    min-height: 620px;
+    border-top: 1px solid var(--af-line-dark);
+  }
+
+  .af-atlas__viewer-shell {
+    position: relative;
+    min-height: 620px;
+    background: #0b0f0f;
+    overflow: hidden;
+  }
+
+  .af-atlas__viewer {
+    position: absolute;
+    inset: 0;
+  }
+
+  .af-atlas__viewer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .af-atlas__overlay {
+    position: absolute;
+    inset: 0;
+    display: none;
+    place-items: center;
+    padding: 24px;
+    color: var(--af-ink);
+    background: rgba(8, 11, 11, 0.72);
+    text-align: center;
+    z-index: 3;
+  }
+
+  .af-atlas[data-state="loading"] .af-atlas__overlay {
+    display: grid;
+  }
+
+  .af-atlas__loader {
+    display: grid;
+    gap: 12px;
+    justify-items: center;
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .af-atlas__spinner {
+    width: 38px;
+    height: 38px;
+    border: 4px solid rgba(255, 255, 255, 0.18);
+    border-top-color: #9ad8ce;
+    border-radius: 50%;
+    animation: af-atlas-spin 0.8s linear infinite;
+  }
+
+  @keyframes af-atlas-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .af-atlas__viewer-tools {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    z-index: 4;
+  }
+
+  .af-atlas__tool {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 38px;
+    padding: 0 12px;
+    color: var(--af-ink);
+    background: rgba(16, 20, 21, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+    backdrop-filter: blur(10px);
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .af-atlas__tool[aria-pressed="true"] {
+    color: #07110f;
+    background: #9ad8ce;
+    border-color: transparent;
+  }
+
+  .af-atlas__panel {
+    color: var(--af-text);
+    background: var(--af-panel);
+    border-left: 1px solid var(--af-line-dark);
+  }
+
+  .af-atlas__panel-inner {
+    display: grid;
+    gap: 18px;
+    padding: 22px;
+  }
+
+  .af-atlas__protein {
+    display: grid;
+    gap: 8px;
+  }
+
+  .af-atlas__gene-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .af-atlas__gene {
+    color: var(--af-text);
+    font-size: 34px;
+    line-height: 1;
+    font-weight: 900;
+  }
+
+  .af-atlas__badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    padding: 0 9px;
+    color: #ffffff;
+    background: var(--af-green);
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 900;
+  }
+
+  .af-atlas__description {
+    margin: 0;
+    color: var(--af-text);
+    font-size: 17px;
+    line-height: 1.35;
+    font-weight: 800;
+  }
+
+  .af-atlas__organism {
+    margin: 0;
+    color: var(--af-muted);
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .af-atlas__score-grid {
+    display: grid;
+    grid-template-columns: 138px minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+    padding: 16px;
+    background: var(--af-panel-2);
+    border: 1px solid var(--af-line);
+    border-radius: 8px;
+  }
+
+  .af-atlas__dial {
+    --score-deg: 0deg;
+    display: grid;
+    place-items: center;
+    width: 122px;
+    height: 122px;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at center, #ffffff 0 55%, transparent 56%),
+      conic-gradient(var(--af-blue) 0deg, var(--af-cyan) var(--score-deg), #e5e1d2 var(--score-deg) 360deg);
+    border: 1px solid var(--af-line);
+  }
+
+  .af-atlas__dial-value {
+    display: grid;
+    gap: 2px;
+    place-items: center;
+    color: var(--af-text);
+  }
+
+  .af-atlas__dial-value strong {
+    font-size: 28px;
+    line-height: 1;
+  }
+
+  .af-atlas__dial-value span {
+    color: var(--af-muted);
+    font-size: 11px;
+    font-weight: 900;
+  }
+
+  .af-atlas__score-copy {
+    display: grid;
+    gap: 8px;
+  }
+
+  .af-atlas__score-label {
+    margin: 0;
+    color: var(--af-muted);
+    font-size: 12px;
+    font-weight: 900;
+  }
+
+  .af-atlas__score-title {
+    margin: 0;
+    color: var(--af-text);
+    font-size: 18px;
+    line-height: 1.25;
+    font-weight: 900;
+  }
+
+  .af-atlas__score-note {
+    margin: 0;
+    color: var(--af-muted);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .af-atlas__bars {
+    display: grid;
+    gap: 10px;
+  }
+
+  .af-atlas__bar {
+    display: grid;
+    gap: 5px;
+  }
+
+  .af-atlas__bar-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    color: var(--af-text);
+    font-size: 13px;
+    font-weight: 850;
+  }
+
+  .af-atlas__track {
+    height: 9px;
+    overflow: hidden;
+    background: #e7e3d6;
+    border-radius: 999px;
+  }
+
+  .af-atlas__fill {
+    width: 0%;
+    height: 100%;
+    border-radius: inherit;
+    transition: width 360ms ease;
+  }
+
+  .af-atlas__fill--blue {
+    background: var(--af-blue);
+  }
+
+  .af-atlas__fill--cyan {
+    background: var(--af-cyan);
+  }
+
+  .af-atlas__fill--yellow {
+    background: var(--af-yellow);
+  }
+
+  .af-atlas__fill--orange {
+    background: var(--af-orange);
+  }
+
+  .af-atlas__facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .af-atlas__fact {
+    min-height: 68px;
+    padding: 12px;
+    background: var(--af-panel-2);
+    border: 1px solid var(--af-line);
+    border-radius: 8px;
+  }
+
+  .af-atlas__fact span {
+    display: block;
+    color: var(--af-muted);
+    font-size: 11px;
+    font-weight: 900;
+  }
+
+  .af-atlas__fact strong {
+    display: block;
+    margin-top: 4px;
+    color: var(--af-text);
+    font-size: 14px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .af-atlas__pae {
+    margin: 0;
+    padding: 12px;
+    background: var(--af-panel-2);
+    border: 1px solid var(--af-line);
+    border-radius: 8px;
+  }
+
+  .af-atlas__pae img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    background: #ffffff;
+    border: 1px solid rgba(21, 25, 23, 0.1);
+    border-radius: 6px;
+  }
+
+  .af-atlas__pae figcaption {
+    margin-top: 8px;
+    color: var(--af-muted);
+    font-size: 12px;
+    line-height: 1.4;
+    font-weight: 800;
+  }
+
+  .af-atlas__error {
+    display: none;
+    padding: 12px;
+    color: #ffffff;
+    background: #9c2d23;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.4;
+    font-weight: 800;
+  }
+
+  .af-atlas[data-state="error"] .af-atlas__error {
+    display: block;
+  }
+
+  .af-atlas__credit {
+    color: var(--af-muted);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .af-atlas__credit a {
+    color: #185c8f;
+    font-weight: 900;
+    text-decoration: none;
+  }
+
+  .af-atlas__credit a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 920px) {
+    .af-atlas__top {
+      grid-template-columns: 1fr;
+      align-items: stretch;
+    }
+
+    .af-atlas__stage {
+      grid-template-columns: 1fr;
+      min-height: 0;
+    }
+
+    .af-atlas__viewer-shell {
+      min-height: 520px;
+    }
+
+    .af-atlas__panel {
+      border-left: 0;
+      border-top: 1px solid var(--af-line);
+    }
+  }
+
+  @media (max-width: 620px) {
+    .af-atlas {
+      margin: 20px auto;
+      border-radius: 0;
+    }
+
+    .af-atlas__top,
+    .af-atlas__panel-inner {
+      padding: 18px;
+    }
+
+    .af-atlas__title {
+      font-size: 26px;
+    }
+
+    .af-atlas__subtitle {
+      font-size: 14px;
+    }
+
+    .af-atlas__input-row {
+      grid-template-columns: 1fr;
+    }
+
+    .af-atlas__input-row input {
+      min-height: 46px;
+    }
+
+    .af-atlas__load {
+      min-height: 44px;
+      width: 100%;
+    }
+
+    .af-atlas__presets {
+      padding: 0 18px 18px;
+    }
+
+    .af-atlas__viewer-shell {
+      min-height: 430px;
+    }
+
+    .af-atlas__viewer-tools {
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+    }
+
+    .af-atlas__score-grid {
+      grid-template-columns: 1fr;
+      justify-items: center;
+      text-align: center;
+    }
+
+    .af-atlas__facts {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<section class="af-atlas" data-af-atlas data-state="loading" data-default-accession="P04637">
+  <div class="af-atlas__top">
+    <div>
+      <p class="af-atlas__kicker">AlphaFold Protein Structure Database</p>
+      <h2 class="af-atlas__title">Interactive Fold Confidence Atlas</h2>
+      <p class="af-atlas__subtitle">Live structure, confidence bands, and predicted aligned error from a UniProt accession.</p>
+    </div>
+
+    <form class="af-atlas__form" data-role="form">
+      <label class="af-atlas__label">UniProt accession</label>
+      <div class="af-atlas__input-row">
+        <input data-role="accession" value="P04637" autocomplete="off" spellcheck="false" inputmode="latin" aria-label="UniProt accession" />
+        <button class="af-atlas__load" data-role="load" type="submit" title="Load AlphaFold model">
+          <svg class="af-atlas__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10.8 4a6.8 6.8 0 0 1 5.38 10.95l3.44 3.43-1.42 1.42-3.43-3.44A6.8 6.8 0 1 1 10.8 4Zm0 2a4.8 4.8 0 1 0 0 9.6 4.8 4.8 0 0 0 0-9.6Z"></path>
+          </svg>
+          <span>Load</span>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="af-atlas__presets" role="group" aria-label="Preset proteins">
+    <button class="af-atlas__preset" type="button" data-preset="P04637">TP53</button>
+    <button class="af-atlas__preset" type="button" data-preset="P69905">HBA1</button>
+    <button class="af-atlas__preset" type="button" data-preset="P00533">EGFR</button>
+  </div>
+
+  <div class="af-atlas__stage">
+    <div class="af-atlas__viewer-shell">
+      <div class="af-atlas__viewer" data-role="viewer" aria-label="Interactive 3D protein model"></div>
+      <div class="af-atlas__overlay">
+        <div class="af-atlas__loader">
+          <span class="af-atlas__spinner" aria-hidden="true"></span>
+          <span data-role="status">Loading model</span>
+        </div>
+      </div>
+      <div class="af-atlas__viewer-tools" aria-label="Viewer controls">
+        <button class="af-atlas__tool" type="button" data-role="spin" aria-pressed="true" title="Toggle rotation">
+          <svg class="af-atlas__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M17.7 6.3A8 8 0 0 0 4.1 10H2a10 10 0 0 1 17.1-5.1L21 3v6h-6l2.7-2.7ZM6.3 17.7A8 8 0 0 0 19.9 14H22A10 10 0 0 1 4.9 19.1L3 21v-6h6l-2.7 2.7Z"></path>
+          </svg>
+          <span>Spin</span>
+        </button>
+        <button class="af-atlas__tool" type="button" data-role="reset" title="Reset view">
+          <svg class="af-atlas__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5a7 7 0 1 1-6.32 4H3.53A9 9 0 1 0 12 3v2ZM4 3v5h5V6H7.41A7 7 0 0 1 12 5V3a9 9 0 0 0-6.36 2.64L4 7.28V3Z"></path>
+          </svg>
+          <span>Reset</span>
+        </button>
+        <a class="af-atlas__tool" data-role="source-link" href="https://alphafold.ebi.ac.uk/" target="_blank" rel="noopener">
+          <svg class="af-atlas__icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M14 3h7v7h-2V6.41l-9.29 9.3-1.42-1.42 9.3-9.29H14V3ZM5 5h6v2H7v10h10v-4h2v6H5V5Z"></path>
+          </svg>
+          <span>Source</span>
+        </a>
+      </div>
+    </div>
+
+    <aside class="af-atlas__panel">
+      <div class="af-atlas__panel-inner">
+        <div class="af-atlas__error" data-role="error"></div>
+
+        <div class="af-atlas__protein">
+          <div class="af-atlas__gene-row">
+            <div class="af-atlas__gene" data-role="gene">--</div>
+            <span class="af-atlas__badge" data-role="accession-badge">--</span>
+          </div>
+          <p class="af-atlas__description" data-role="description">Loading AlphaFold model</p>
+          <p class="af-atlas__organism" data-role="organism">--</p>
+        </div>
+
+        <div class="af-atlas__score-grid">
+          <div class="af-atlas__dial" data-role="dial">
+            <div class="af-atlas__dial-value">
+              <strong data-role="global-score">--</strong>
+              <span>pLDDT</span>
+            </div>
+          </div>
+          <div class="af-atlas__score-copy">
+            <p class="af-atlas__score-label">Global model confidence</p>
+            <p class="af-atlas__score-title" data-role="confidence-label">--</p>
+            <p class="af-atlas__score-note" data-role="confidence-note">pLDDT is read from the AlphaFold model confidence fields.</p>
+          </div>
+        </div>
+
+        <div class="af-atlas__bars" aria-label="pLDDT confidence fractions">
+          <div class="af-atlas__bar">
+            <div class="af-atlas__bar-label"><span>Very high</span><strong data-role="very-high-value">--</strong></div>
+            <div class="af-atlas__track"><div class="af-atlas__fill af-atlas__fill--blue" data-role="very-high-fill"></div></div>
+          </div>
+          <div class="af-atlas__bar">
+            <div class="af-atlas__bar-label"><span>Confident</span><strong data-role="confident-value">--</strong></div>
+            <div class="af-atlas__track"><div class="af-atlas__fill af-atlas__fill--cyan" data-role="confident-fill"></div></div>
+          </div>
+          <div class="af-atlas__bar">
+            <div class="af-atlas__bar-label"><span>Low</span><strong data-role="low-value">--</strong></div>
+            <div class="af-atlas__track"><div class="af-atlas__fill af-atlas__fill--yellow" data-role="low-fill"></div></div>
+          </div>
+          <div class="af-atlas__bar">
+            <div class="af-atlas__bar-label"><span>Very low</span><strong data-role="very-low-value">--</strong></div>
+            <div class="af-atlas__track"><div class="af-atlas__fill af-atlas__fill--orange" data-role="very-low-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="af-atlas__facts" aria-label="Model metadata">
+          <div class="af-atlas__fact"><span>Length</span><strong data-role="length">--</strong></div>
+          <div class="af-atlas__fact"><span>Model</span><strong data-role="model-id">--</strong></div>
+          <div class="af-atlas__fact"><span>Version</span><strong data-role="version">--</strong></div>
+          <div class="af-atlas__fact"><span>Created</span><strong data-role="created">--</strong></div>
+        </div>
+
+        <figure class="af-atlas__pae">
+          <img data-role="pae-image" alt="AlphaFold predicted aligned error heatmap" />
+          <figcaption>Predicted aligned error heatmap</figcaption>
+        </figure>
+
+        <div class="af-atlas__credit">
+          Data from <a href="https://alphafold.ebi.ac.uk/" target="_blank" rel="noopener">AlphaFold DB</a>. Structure rendered with <a href="https://3dmol.org/" target="_blank" rel="noopener">3Dmol.js</a>.
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var MOL_SCRIPT = "https://3Dmol.org/build/3Dmol-min.js";
+    var API_BASE = "https://alphafold.ebi.ac.uk/api/prediction/";
+    var modelCache = {};
+    var pdbCache = {};
+
+    function load3Dmol() {
+      if (window.$3Dmol) {
+        return Promise.resolve(window.$3Dmol);
+      }
+
+      if (window.__afAtlas3DmolPromise) {
+        return window.__afAtlas3DmolPromise;
+      }
+
+      window.__afAtlas3DmolPromise = new Promise(function (resolve, reject) {
+        var script = document.createElement("script");
+        script.src = MOL_SCRIPT;
+        script.async = true;
+        script.onload = function () {
+          if (window.$3Dmol) {
+            resolve(window.$3Dmol);
+          } else {
+            reject(new Error("3Dmol.js loaded but did not initialize."));
+          }
+        };
+        script.onerror = function () {
+          reject(new Error("Could not load 3Dmol.js."));
+        };
+        document.head.appendChild(script);
+      });
+
+      return window.__afAtlas3DmolPromise;
+    }
+
+    function text(root, role, value) {
+      var el = root.querySelector("[data-role='" + role + "']");
+      if (el) {
+        el.textContent = value == null || value === "" ? "--" : String(value);
+      }
+    }
+
+    function attr(root, role, name, value) {
+      var el = root.querySelector("[data-role='" + role + "']");
+      if (el && value) {
+        el.setAttribute(name, value);
+      }
+    }
+
+    function percent(value) {
+      if (!Number.isFinite(Number(value))) {
+        return "--";
+      }
+      return Math.round(Number(value) * 100) + "%";
+    }
+
+    function setBar(root, key, value) {
+      var safeValue = Number.isFinite(Number(value)) ? Math.max(0, Math.min(1, Number(value))) : 0;
+      text(root, key + "-value", percent(value));
+      var fill = root.querySelector("[data-role='" + key + "-fill']");
+      if (fill) {
+        fill.style.width = Math.round(safeValue * 100) + "%";
+      }
+    }
+
+    function cleanAccession(value) {
+      return String(value || "").trim().replace(/\s+/g, "").toUpperCase();
+    }
+
+    function modelPage(model) {
+      if (model && model.modelEntityId) {
+        return "https://alphafold.ebi.ac.uk/entry/" + encodeURIComponent(model.modelEntityId);
+      }
+      return "https://alphafold.ebi.ac.uk/";
+    }
+
+    function formatDate(value) {
+      if (!value) {
+        return "--";
+      }
+      var date = new Date(value);
+      if (Number.isNaN(date.getTime())) {
+        return String(value).slice(0, 10);
+      }
+      return date.toLocaleDateString(undefined, {
+        year: "numeric",
+        month: "short",
+        day: "numeric"
+      });
+    }
+
+    function confidenceTitle(score) {
+      var value = Number(score);
+      if (!Number.isFinite(value)) {
+        return "Confidence unavailable";
+      }
+      if (value >= 90) {
+        return "Very high confidence overall";
+      }
+      if (value >= 70) {
+        return "Confident core with flexible regions";
+      }
+      if (value >= 50) {
+        return "Mixed confidence model";
+      }
+      return "Low confidence model";
+    }
+
+    function confidenceNote(model) {
+      var low = Number(model.fractionPlddtLow || 0) + Number(model.fractionPlddtVeryLow || 0);
+      if (low >= 0.3) {
+        return "Large low-confidence regions often indicate disorder, flexibility, or uncertain placement.";
+      }
+      if (Number(model.fractionPlddtVeryHigh || 0) >= 0.85) {
+        return "Most residues are in the strongest pLDDT band for this prediction.";
+      }
+      return "Use the 3D coloring and PAE heatmap together when judging domain placement.";
+    }
+
+    function chooseRecord(records, accession) {
+      var clean = cleanAccession(accession);
+      if (!Array.isArray(records) || records.length === 0) {
+        throw new Error("No AlphaFold prediction was returned for " + clean + ".");
+      }
+
+      return records.find(function (record) {
+        return cleanAccession(record.uniprotAccession) === clean;
+      }) || records.find(function (record) {
+        return record.isUniProtReferenceProteome;
+      }) || records[0];
+    }
+
+    async function fetchModel(accession, signal) {
+      var clean = cleanAccession(accession);
+      if (!/^[A-Z0-9-]{3,32}$/.test(clean)) {
+        throw new Error("Use a UniProt accession such as P04637.");
+      }
+
+      if (modelCache[clean]) {
+        return modelCache[clean];
+      }
+
+      var response = await fetch(API_BASE + encodeURIComponent(clean), { signal: signal });
+      if (!response.ok) {
+        throw new Error("AlphaFold DB returned HTTP " + response.status + " for " + clean + ".");
+      }
+
+      var records = await response.json();
+      var model = chooseRecord(records, clean);
+      modelCache[clean] = model;
+      return model;
+    }
+
+    async function fetchPdb(model, signal) {
+      if (!model.pdbUrl) {
+        throw new Error("This AlphaFold entry did not include a PDB URL.");
+      }
+
+      if (pdbCache[model.pdbUrl]) {
+        return pdbCache[model.pdbUrl];
+      }
+
+      var response = await fetch(model.pdbUrl, { signal: signal });
+      if (!response.ok) {
+        throw new Error("Could not download the AlphaFold PDB file.");
+      }
+
+      var pdb = await response.text();
+      pdbCache[model.pdbUrl] = pdb;
+      return pdb;
+    }
+
+    function updatePresetState(root, accession) {
+      root.querySelectorAll("[data-preset]").forEach(function (button) {
+        button.setAttribute("aria-pressed", cleanAccession(button.dataset.preset) === cleanAccession(accession) ? "true" : "false");
+      });
+    }
+
+    function updatePanel(root, model) {
+      var length = model.sequenceEnd && model.sequenceStart
+        ? Number(model.sequenceEnd) - Number(model.sequenceStart) + 1
+        : model.sequenceEnd || "--";
+      var score = Number(model.globalMetricValue);
+      var dial = root.querySelector("[data-role='dial']");
+
+      text(root, "gene", model.gene || model.uniprotAccession || "Protein");
+      text(root, "accession-badge", model.uniprotAccession || model.modelEntityId);
+      text(root, "description", model.uniprotDescription || "AlphaFold predicted structure");
+      text(root, "organism", model.organismScientificName || "Organism unavailable");
+      text(root, "global-score", Number.isFinite(score) ? score.toFixed(1) : "--");
+      text(root, "confidence-label", confidenceTitle(score));
+      text(root, "confidence-note", confidenceNote(model));
+      text(root, "length", length === "--" ? "--" : length + " aa");
+      text(root, "model-id", model.modelEntityId || "--");
+      text(root, "version", model.latestVersion ? "v" + model.latestVersion : "--");
+      text(root, "created", formatDate(model.modelCreatedDate));
+
+      setBar(root, "very-high", model.fractionPlddtVeryHigh);
+      setBar(root, "confident", model.fractionPlddtConfident);
+      setBar(root, "low", model.fractionPlddtLow);
+      setBar(root, "very-low", model.fractionPlddtVeryLow);
+
+      if (dial) {
+        var clamped = Number.isFinite(score) ? Math.max(0, Math.min(100, score)) : 0;
+        dial.style.setProperty("--score-deg", Math.round(clamped * 3.6) + "deg");
+      }
+
+      attr(root, "pae-image", "src", model.paeImageUrl);
+      attr(root, "source-link", "href", modelPage(model));
+    }
+
+    async function renderStructure(root, model, signal) {
+      var mol = await load3Dmol();
+      var viewerNode = root.querySelector("[data-role='viewer']");
+      var pdb = await fetchPdb(model, signal);
+      var viewer = root.__afAtlasViewer;
+
+      if (!viewer) {
+        viewer = mol.createViewer(viewerNode, {
+          backgroundColor: "#0b0f0f"
+        });
+        root.__afAtlasViewer = viewer;
+      } else {
+        viewer.clear();
+      }
+
+      viewer.addModel(pdb, "pdb");
+      viewer.setStyle({}, {
+        cartoon: {
+          colorscheme: {
+            prop: "b",
+            gradient: "roygb",
+            min: 50,
+            max: 90
+          }
+        }
+      });
+      viewer.zoomTo();
+      viewer.spin(root.__afAtlasSpin !== false);
+      viewer.render();
+
+      window.setTimeout(function () {
+        if (root.__afAtlasViewer) {
+          root.__afAtlasViewer.resize();
+          root.__afAtlasViewer.render();
+        }
+      }, 60);
+    }
+
+    function setState(root, state, message) {
+      root.dataset.state = state;
+      text(root, "status", message || "");
+      var loadButton = root.querySelector("[data-role='load']");
+      if (loadButton) {
+        loadButton.disabled = state === "loading";
+      }
+    }
+
+    function setError(root, message) {
+      text(root, "error", message);
+      root.dataset.state = "error";
+    }
+
+    async function loadAccession(root, accession) {
+      var clean = cleanAccession(accession);
+      var input = root.querySelector("[data-role='accession']");
+
+      if (input) {
+        input.value = clean;
+      }
+
+      if (root.__afAtlasAbort) {
+        root.__afAtlasAbort.abort();
+      }
+
+      var controller = new AbortController();
+      root.__afAtlasAbort = controller;
+      updatePresetState(root, clean);
+      setState(root, "loading", "Loading " + clean);
+      text(root, "error", "");
+
+      try {
+        var model = await fetchModel(clean, controller.signal);
+        updatePanel(root, model);
+        await renderStructure(root, model, controller.signal);
+        setState(root, "ready", "Ready");
+      } catch (error) {
+        if (error.name === "AbortError") {
+          return;
+        }
+        setError(root, error.message || "Could not load the AlphaFold model.");
+      }
+    }
+
+    function initAtlas(root) {
+      if (root.__afAtlasReady) {
+        return;
+      }
+
+      root.__afAtlasReady = true;
+      root.__afAtlasSpin = true;
+
+      var form = root.querySelector("[data-role='form']");
+      var input = root.querySelector("[data-role='accession']");
+      var spin = root.querySelector("[data-role='spin']");
+      var reset = root.querySelector("[data-role='reset']");
+      var defaultAccession = root.dataset.defaultAccession || (input && input.value) || "P04637";
+
+      if (form) {
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+          loadAccession(root, input ? input.value : defaultAccession);
+        });
+      }
+
+      root.querySelectorAll("[data-preset]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          loadAccession(root, button.dataset.preset);
+        });
+      });
+
+      if (spin) {
+        spin.addEventListener("click", function () {
+          root.__afAtlasSpin = !root.__afAtlasSpin;
+          spin.setAttribute("aria-pressed", root.__afAtlasSpin ? "true" : "false");
+          if (root.__afAtlasViewer) {
+            root.__afAtlasViewer.spin(root.__afAtlasSpin);
+            root.__afAtlasViewer.render();
+          }
+        });
+      }
+
+      if (reset) {
+        reset.addEventListener("click", function () {
+          if (root.__afAtlasViewer) {
+            root.__afAtlasViewer.zoomTo();
+            root.__afAtlasViewer.render();
+          }
+        });
+      }
+
+      window.addEventListener("resize", function () {
+        if (root.__afAtlasViewer) {
+          root.__afAtlasViewer.resize();
+          root.__afAtlasViewer.render();
+        }
+      });
+
+      loadAccession(root, defaultAccession);
+    }
+
+    function boot() {
+      document.querySelectorAll("[data-af-atlas]").forEach(initAtlas);
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", boot);
+    } else {
+      boot();
+    }
+  })();
+</script>
